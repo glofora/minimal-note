@@ -4,6 +4,11 @@ const ALGORITHM = 'aes-256-gcm';
 const IV_LENGTH = 12; // 96 bits recommended for AES-GCM
 const AUTH_TAG_LENGTH = 16; // 128 bits authentication tag
 
+const PLACEHOLDER_ENCRYPTION_KEYS = new Set([
+  '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
+  'your-64-character-hex-encryption-key-here',
+]);
+
 export interface EncryptedPayload {
   encrypted: string; // Hex string
   iv: string;        // Hex string
@@ -14,10 +19,10 @@ export interface EncryptedPayload {
  * Derives a reliable 32-byte Buffer key from the TOKEN_ENCRYPTION_KEY environment variable.
  */
 function getEncryptionKey(): Buffer {
-  const secret = process.env.TOKEN_ENCRYPTION_KEY;
-  if (!secret) {
+  const secret = process.env.TOKEN_ENCRYPTION_KEY?.trim();
+  if (!secret || PLACEHOLDER_ENCRYPTION_KEYS.has(secret.toLowerCase())) {
     throw new Error(
-      'TOKEN_ENCRYPTION_KEY environment variable is not defined. Please set it in your .env file.'
+      'TOKEN_ENCRYPTION_KEY environment variable is missing or uses a placeholder value. Generate a 32-byte secret and set it in your environment.'
     );
   }
 
