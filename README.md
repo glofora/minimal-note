@@ -58,14 +58,19 @@ Captured from [the live app](https://note.yink.in/) with sample notes and checkl
 
 <div align="center">
 
-### Desktop Workspace
-<img src="public/screens/note-home.webp" alt="Minimal Note desktop workspace with pinned notes, color tags, and checklists" width="95%" style="border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);" />
+### 💻 Web / Desktop Views
 
-<br/><br/>
-
-| 📱 Mobile Workspace | ✍️ Rich-Text Editor |
+| Desktop Workspace | Rich-Text Editor |
 | :---: | :---: |
-| <img src="public/screens/mobile-view.webp" alt="Minimal Note workspace on mobile with pinned notes and checklists" width="360" style="border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.2);" /> | <img src="public/screens/note-create.webp" alt="An open Minimal Note rich-text editor with formatting, image, and reminder controls" width="480" style="border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.2);" /> |
+| <img src="public/screens/note-home.webp" alt="Minimal Note desktop workspace with pinned notes, color tags, and checklists" width="430" /> | <img src="public/screens/note-create.webp" alt="An open Minimal Note rich-text editor with formatting, image, and reminder controls" width="430" /> |
+
+<br/>
+
+### 📱 Mobile Views
+
+| Light Mode | Dark Mode | Rich Editor | Navigation Drawer |
+| :---: | :---: | :---: | :---: |
+| <img src="public/screens/mobile-home-light.png" alt="Minimal Note mobile light mode workspace with color-tagged notes and checklists" width="205" /> | <img src="public/screens/mobile-home-dark.png" alt="Minimal Note mobile dark mode workspace with color-tagged notes and checklists" width="205" /> | <img src="public/screens/mobile-editor.png" alt="Minimal Note mobile rich-text editor with formatting toolbar" width="205" /> | <img src="public/screens/mobile-drawer.png" alt="Minimal Note mobile slide-out navigation drawer" width="205" /> |
 
 </div>
 
