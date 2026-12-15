@@ -54,16 +54,18 @@
 
 ## 📸 App Showcase
 
+Captured from [the live app](https://note.yink.in/) with sample notes and checklists.
+
 <div align="center">
 
 ### Desktop Workspace
-<img src="public/screens/note-home.webp" alt="Minimal Note Desktop Workspace" width="95%" style="border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);" />
+<img src="public/screens/note-home.webp" alt="Minimal Note desktop workspace with pinned notes, color tags, and checklists" width="95%" style="border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);" />
 
 <br/><br/>
 
-| 📱 Mobile View &amp; Navigation | ✍️ Note &amp; Checklist Editor |
+| 📱 Mobile Workspace | ✍️ Rich-Text Editor |
 | :---: | :---: |
-| <img src="public/screens/mobile-view.webp" alt="Minimal Note Mobile View" width="360" style="border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.2);" /> | <img src="public/screens/note-create.webp" alt="Minimal Note Editor" width="480" style="border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.2);" /> |
+| <img src="public/screens/mobile-view.webp" alt="Minimal Note workspace on mobile with pinned notes and checklists" width="360" style="border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.2);" /> | <img src="public/screens/note-create.webp" alt="An open Minimal Note rich-text editor with formatting, image, and reminder controls" width="480" style="border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.2);" /> |
 
 </div>
 
