@@ -6,17 +6,19 @@ export default defineConfig({
     plugins: [react()],
     resolve: {
         alias: {
-            '@': path.resolve(__dirname, './src'),
+            '@': path.resolve(import.meta.dirname, './src'),
         },
     },
     build: {
-        rollupOptions: {
+        rolldownOptions: {
             output: {
-                manualChunks: {
-                    vendor: ['react', 'react-dom'],
-                    dnd: ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
-                    framer: ['framer-motion'],
-                    dexie: ['dexie', 'zustand'],
+                codeSplitting: {
+                    groups: [
+                        { name: 'vendor', test: /node_modules[\\/](react|react-dom)[\\/]/ },
+                        { name: 'dnd', test: /node_modules[\\/]@dnd-kit[\\/]/ },
+                        { name: 'framer', test: /node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/ },
+                        { name: 'dexie', test: /node_modules[\\/](dexie|zustand)[\\/]/ },
+                    ],
                 },
             },
         },
