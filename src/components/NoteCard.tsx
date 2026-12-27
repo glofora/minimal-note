@@ -4,7 +4,7 @@ import { CSS } from '@dnd-kit/utilities';
 import type { NoteItem } from '@/types/note';
 import { NOTE_COLORS } from '@/types/note';
 import { formatReminderDate, formatNoteTimestamp, shareNoteWithImages } from '@/lib/utils';
-import { formatDescriptionToHtml, htmlToPlainText, sanitizeHtml } from '@/lib/sanitize';
+import { formatDescriptionToHtml, htmlToPlainText } from '@/lib/sanitize';
 import { getTranslation } from '@/lib/i18n';
 import { useNotesStore } from '@/store/useNotesStore';
 import {
@@ -342,7 +342,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               <div
                 className="text-xs text-muted-foreground/90 line-clamp-2 sm:line-clamp-3 leading-relaxed break-words [&>p]:mb-1 [&>ul]:list-disc [&>ul]:pl-4 [&>ol]:list-decimal [&>ol]:pl-4 [&>a]:text-primary [&>a]:underline [&>strong]:text-foreground [&>b]:text-foreground [&>strong]:font-semibold [&>b]:font-semibold [&>s]:line-through [&>strike]:line-through"
                 dangerouslySetInnerHTML={{
-                  __html: sanitizeHtml(formatDescriptionToHtml(note.description)),
+                  __html: formatDescriptionToHtml(note.description),
                 }}
               />
             )

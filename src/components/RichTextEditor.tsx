@@ -9,7 +9,7 @@ import {
   Link as LinkIcon,
   RemoveFormatting,
 } from 'lucide-react';
-import { formatDescriptionToHtml, sanitizeHtml } from '@/lib/sanitize';
+import { isWebUrl, plainTextToHtml, formatDescriptionToHtml, sanitizeHtml } from '@/lib/sanitize';
 
 interface RichTextEditorProps {
   value: string;
@@ -79,11 +79,15 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     const selectedText = selection?.toString() || '';
     const url = window.prompt('Enter link URL (e.g. https://example.com):', 'https://');
     if (url && url.trim() && url !== 'https://') {
-      const cleanUrl = url.trim();
+      if (!isWebUrl(url.trim())) return;
+      const cleanUrl = new URL(url.trim()).href;
       if (selectedText) {
         executeCommand('createLink', cleanUrl);
       } else {
-        executeCommand('insertHTML', `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer">${cleanUrl}</a>`);
+        const link = document.createElement('a');
+        link.href = cleanUrl;
+        link.textContent = cleanUrl;
+        executeCommand('insertHTML', sanitizeHtml(link.outerHTML));
       }
     }
   };
@@ -98,10 +102,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       const sanitized = sanitizeHtml(html);
       document.execCommand('insertHTML', false, sanitized);
     } else if (text) {
-      const paragraphs = text
-        .split(/\n\s*\n/)
-        .map((p) => `<p>${p.replace(/\n/g, '<br/>')}</p>`)
-        .join('');
+      const paragraphs = plainTextToHtml(text);
       document.execCommand('insertHTML', false, paragraphs);
     }
 
@@ -312,6 +313,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           suppressContentEditableWarning
           onInput={handleInput}
           onPaste={handlePaste}
+          onDrop={(event) => event.preventDefault()}
           onKeyDown={handleKeyDown}
           onKeyUp={updateActiveFormats}
           onMouseUp={updateActiveFormats}

@@ -35,7 +35,7 @@ import { getTranslation, getColorName } from '@/lib/i18n';
 import { ChecklistEditor } from './ChecklistEditor';
 import { LinkBadgeList } from './LinkBadgeList';
 import { RichTextEditor } from './RichTextEditor';
-import { formatDescriptionToHtml, htmlToPlainText } from '@/lib/sanitize';
+import { plainTextToHtml, formatDescriptionToHtml, htmlToPlainText } from '@/lib/sanitize';
 
 export const NoteEditorModal: React.FC = () => {
   const {
@@ -171,7 +171,7 @@ export const NoteEditorModal: React.FC = () => {
           setChecklist((prev) => [...prev, ...newItems]);
         } else {
           setDescription((prev) =>
-            prev ? `${prev}<br/><br/>${extractedText}` : formatDescriptionToHtml(extractedText)
+            prev ? `${prev}<br/><br/>${plainTextToHtml(extractedText)}` : plainTextToHtml(extractedText)
           );
         }
       }

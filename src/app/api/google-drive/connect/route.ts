@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { generateGoogleDriveAuthUrl, getCurrentUserId } from '@/lib/google-drive';
+import { issueDriveState, generateGoogleDriveAuthUrl, getCurrentUserId } from '@/lib/google-drive';
 
 /**
  * GET /api/google-drive/connect
@@ -16,14 +16,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // Embed userId and a secure random nonce in state
-    const statePayload = {
-      userId,
-      nonce: Math.random().toString(36).substring(2),
-      timestamp: Date.now(),
-    };
-    const state = Buffer.from(JSON.stringify(statePayload)).toString('base64url');
-
+    const state = await issueDriveState(userId);
     const authUrl = generateGoogleDriveAuthUrl(state);
 
     // If client requested JSON (e.g. from a client component fetch)

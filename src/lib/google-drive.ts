@@ -201,11 +201,15 @@ export async function revokeGoogleToken(token: string): Promise<boolean> {
  * (e.g., `const session = await auth()`, `getServerSession()`, or Supabase/Clerk auth).
  */
 export function getCurrentUserId(request?: Request): string {
-  // Check custom header if passed
-  if (request) {
-    const headerUserId = request.headers.get('x-user-id');
-    if (headerUserId) return headerUserId;
-  }
-  // Default fallback for single-user / local / demo instances
-  return 'default-user-id';
+  // No session provider in the static app. Deny access until one is installed.
+  return '';
+}
+
+// Implement both operations against the authenticated server session together.
+export async function issueDriveState(_userId: string): Promise<string> {
+  throw new Error('Drive session storage is not configured');
+}
+
+export async function consumeDriveState(_userId: string, _state: string): Promise<boolean> {
+  return false;
 }

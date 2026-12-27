@@ -1,3 +1,5 @@
+import DOMPurify from 'dompurify';
+
 /**
  * Utility functions for Rich Text handling, sanitization, and backward compatibility
  */
@@ -17,8 +19,13 @@ export function isHtml(str: string): boolean {
 export function formatDescriptionToHtml(description: string): string {
   if (!description) return '';
   if (isHtml(description)) {
-    return description;
+    return sanitizeHtml(description);
   }
+  return plainTextToHtml(description);
+}
+
+export function plainTextToHtml(description: string): string {
+  description = description.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   // Convert double newlines to paragraphs, single newlines to <br/>
   const paragraphs = description.split(/\n\s*\n/);
   return paragraphs
@@ -37,7 +44,7 @@ export function htmlToPlainText(html: string): string {
   // In browser environment, use DOM parser
   if (typeof document !== 'undefined') {
     const temp = document.createElement('div');
-    temp.innerHTML = html;
+    temp.innerHTML = sanitizeHtml(html);
     return (temp.innerText || temp.textContent || '').trim();
   }
 
@@ -50,30 +57,31 @@ export function htmlToPlainText(html: string): string {
     .trim();
 }
 
-/**
- * Sanitizes HTML to allow only safe formatting tags.
- * Strips script tags, iframes, inline event handlers (onerror, onload, etc.), and dangerous schemes.
- */
+export function isWebUrl(value: string): boolean {
+  try {
+    return /^https?:\/\//i.test(value) && Boolean(new URL(value).hostname);
+  } catch {
+    return false;
+  }
+}
+
 export function sanitizeHtml(rawHtml: string): string {
-  if (!rawHtml) return '';
-
-  // Disallow scripts, objects, embeds, iframes, and meta/link tags
-  let cleaned = rawHtml
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-    .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '')
-    .replace(/<object\b[^<]*(?:(?!<\/object>)<[^<]*)*<\/object>/gi, '')
-    .replace(/<embed\b[^<]*(?:(?!<\/embed>)<[^<]*)*<\/embed>/gi, '')
-    .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
-    .replace(/<link\b[^>]*>/gi, '')
-    .replace(/<meta\b[^>]*>/gi, '');
-
-  // Strip all on* event handler attributes like onclick=, onerror=, etc.
-  cleaned = cleaned.replace(/\son\w+\s*=\s*(["']).*?\1/gi, '');
-  cleaned = cleaned.replace(/\son\w+\s*=\s*[^\s>]+/gi, '');
-
-  // Strip javascript: pseudo-protocol in href or src
-  cleaned = cleaned.replace(/href\s*=\s*(["'])\s*javascript:[^"']*\1/gi, 'href="#"');
-  cleaned = cleaned.replace(/src\s*=\s*(["'])\s*javascript:[^"']*\1/gi, 'src=""');
-
-  return cleaned;
+  const fragment = DOMPurify.sanitize(rawHtml, {
+    ALLOWED_TAGS: ['p', 'br', 'div', 'span', 'b', 'strong', 'i', 'em', 'u', 'strike', 's', 'ol', 'ul', 'li', 'a'],
+    ALLOWED_ATTR: ['href'],
+    ALLOW_DATA_ATTR: false,
+    ALLOW_ARIA_ATTR: false,
+    RETURN_DOM_FRAGMENT: true,
+  });
+  if (!fragment) return '';
+  fragment.querySelectorAll('a').forEach((link) => {
+    if (!isWebUrl(link.getAttribute('href') || '')) link.removeAttribute('href');
+    else {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+  });
+  const container = document.createElement('div');
+  container.append(fragment);
+  return container.innerHTML;
 }
