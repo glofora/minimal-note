@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { exchangeCodeForTokens } from '@/lib/google-drive';
+import { getCurrentUserId, consumeDriveState, exchangeCodeForTokens } from '@/lib/google-drive';
 import { getGoogleDriveStorageAdapter } from '@/lib/db/google-drive-model';
 
 /**
@@ -26,11 +26,8 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    // Decode and verify state
-    const decodedState = JSON.parse(Buffer.from(state, 'base64url').toString('utf8'));
-    const userId = decodedState.userId;
-
-    if (!userId) {
+    const userId = getCurrentUserId(req);
+    if (!userId || !(await consumeDriveState(userId, state))) {
       return NextResponse.redirect(`${settingsUrl}error&reason=invalid_state`);
     }
 

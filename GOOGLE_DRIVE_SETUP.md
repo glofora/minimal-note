@@ -1,7 +1,9 @@
-# WhatsApp-Style Personal Google Drive Backup for Next.js (App Router)
+# Google Drive backup integration notes
 
-An opt-in, personal cloud backup and restore integration for Next.js App Router applications, modeled after WhatsApp's Android Google Drive backup architecture.
-
+> [!WARNING]
+> This unfinished Next.js example is disabled in the static app. The routes deny access by default. The steps below alone cannot enable it.
+>
+> Before deployment, implement getCurrentUserId with a verified server session. Implement issueDriveState and consumeDriveState with unpredictable, expiring, single-use values bound to that session and user. Reject mismatches before exchanging a code. Protect mutations against CSRF, redact provider errors and verify account isolation with integration tests.
 ---
 
 ## 🏗️ Architecture & Security Principles

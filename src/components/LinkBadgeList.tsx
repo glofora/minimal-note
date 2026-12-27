@@ -1,3 +1,4 @@
+import { isWebUrl } from '@/lib/sanitize';
 import React from 'react';
 import { ExternalLink, Globe, Copy, Check } from 'lucide-react';
 import { getDomain } from '@/lib/utils';
@@ -24,7 +25,7 @@ export const LinkBadgeList: React.FC<LinkBadgeListProps> = ({
 
   return (
     <div className="flex flex-wrap items-center gap-1.5 py-1">
-      {links.map((url, idx) => {
+      {links.filter(isWebUrl).map((url, idx) => {
         const domain = getDomain(url);
         return (
           <div

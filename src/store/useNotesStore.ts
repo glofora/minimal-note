@@ -1,3 +1,4 @@
+import { validateBackup } from '@/lib/backup';
 import { create } from 'zustand';
 import type {
   NoteColor,
@@ -586,6 +587,7 @@ export const useNotesStore = create<NotesState>((set, get) => ({
     const current = get().notes;
     let combined: NoteItem[];
 
+    validateBackup(importedNotes);
     const normalized = importedNotes.map((n) => ({
       ...n,
       noteType: n.noteType || 'text',

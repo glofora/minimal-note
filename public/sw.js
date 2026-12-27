@@ -1,4 +1,4 @@
-const CACHE_NAME = 'minimal-note-v2';
+const CACHE_NAME = 'minimal-note-v3';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -26,7 +26,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME) {
+          if (key.startsWith('minimal-note-v') && key !== CACHE_NAME) {
             return caches.delete(key);
           }
         })
@@ -36,23 +36,29 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch Event - Stale-while-revalidate for local assets, network-first for external
+function cacheable(response) {
+  return response?.status === 200 && response.type === 'basic' && !response.redirected &&
+    !/private|no-store/i.test(response.headers.get('Cache-Control') || '');
+}
+
+// Cache only public application files.
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Skip non-GET requests and browser extensions
-  if (request.method !== 'GET' || !url.protocol.startsWith('http')) {
+  if (request.method !== 'GET' || url.origin !== self.location.origin ||
+      url.search || request.headers.has('Authorization') ||
+      !(STATIC_ASSETS.includes(url.pathname) || url.pathname.startsWith('/assets/'))) {
     return;
   }
 
   event.respondWith(
-    caches.match(request).then((cachedResponse) => {
+    caches.match(request, { cacheName: CACHE_NAME }).then((cachedResponse) => {
       if (cachedResponse) {
         // Fetch in background to revalidate cache
         fetch(request)
           .then((networkResponse) => {
-            if (networkResponse && networkResponse.status === 200) {
+            if (cacheable(networkResponse)) {
               caches.open(CACHE_NAME).then((cache) => {
                 cache.put(request, networkResponse);
               });
@@ -64,7 +70,7 @@ self.addEventListener('fetch', (event) => {
 
       return fetch(request)
         .then((networkResponse) => {
-          if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
+          if (!cacheable(networkResponse)) {
             return networkResponse;
           }
           const responseToCache = networkResponse.clone();
@@ -76,7 +82,7 @@ self.addEventListener('fetch', (event) => {
         .catch(() => {
           // If offline and requesting navigation, return index.html
           if (request.mode === 'navigate') {
-            return caches.match('/index.html');
+            return caches.match('/index.html', { cacheName: CACHE_NAME });
           }
         });
     })
